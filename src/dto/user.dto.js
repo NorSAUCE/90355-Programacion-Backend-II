@@ -5,7 +5,6 @@ export class UserDTO {
     this.email = user.email;
     this.role = user.role;
   }
-
 }
 /*{
   "id": "665f2a...",

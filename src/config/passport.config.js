@@ -1,23 +1,14 @@
 import passport from "passport";
-import {
-  Strategy as GitHubStrategy
-} from "passport-github2";
+import {  Strategy as GitHubStrategy } from "passport-github2";
 
-import {
-  Strategy as LocalStrategy
-} from "passport-local";
+import {Strategy as LocalStrategy} from "passport-local";
 
-import {
-  Strategy as JwtStrategy,
-  ExtractJwt
-} from "passport-jwt";
+import {Strategy as JwtStrategy, ExtractJwt} from "passport-jwt";
 
 import userDAO from "../dao/user.dao.js";
 import userService from "../services/user.service.js";
 
-import {
-  isValidPassword
-} from "../utils/hash.js";
+import {isValidPassword} from "../utils/hash.js";
 
 
 // ======================================================
