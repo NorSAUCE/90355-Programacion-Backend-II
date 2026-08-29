@@ -1,0 +1,670 @@
+{
+	"info": {
+		"_postman_id": "c1a2b3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+		"name": "Clase 5 - Roles | Autorización con roles y middlewares",
+		"description": "Colección Postman para la clase de autorización con roles. Cubre desde registro/login hasta las rutas protegidas por roles (user/organizer/admin).\n\n- Autenticación: cookie `currentUser` (JWT httpOnly) se guarda automáticamente al hacer login.\n- Roles: `user` (por defecto al registrar), `organizer`, `admin`.\n- 401 = no autenticado; 403 = autenticado sin permiso.\n\nVariables:\n- `baseUrl`: http://localhost:8080\n- `eventId`: id de un evento creado previamente (se captura desde la respuesta de POST /api/events).",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "eventId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Sesiones (autenticación)",
+			"item": [
+				{
+					"name": "Register - Crear usuario (role: user)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"first_name\": \"Nuevo\",\n  \"last_name\": \"Usuario\",\n  \"email\": \"nuevo@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "register"]
+						},
+						"description": "Pública · responde 201.\nEl servidor fuerza `role: \"user\"` al registrar (user.service.js).\n\nPara los roles de prueba usá los usuarios sembrados con `npm run seed:users`\n(user@example.com, organizer@example.com, admin@example.com, password 123456).\nEste request sirve para crear un usuario extra cualquiera."
+					},
+					"response": [
+						{
+							"name": "201 Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"first_name\": \"Ana\",\n  \"last_name\": \"Gomez\",\n  \"email\": \"ana@example.com\",\n  \"password\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/sessions/register",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "sessions", "register"]
+								}
+							},
+							"code": 201,
+							"status": "Created",
+							"body": "{\n  \"status\": \"success\",\n  \"message\": \"Usuario registrado correctamente\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Login - user",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "login"]
+						},
+						"description": "Pública · responde 200.\nGuarda la cookie `currentUser` (JWT con `role` en el payload).\n\nLogin del usuario sembrado con `npm run seed:users` (role: user)."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"123456\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/sessions/login",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "sessions", "login"]
+								}
+							},
+							"code": 200,
+							"status": "OK",
+							"body": "{\n  \"status\": \"success\",\n  \"message\": \"Login correcto\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Login - organizer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"organizer@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "login"]
+						},
+						"description": "Pública · responde 200.\nLogin del usuario sembrado con `npm run seed:users` (role: organizer)."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - organizer2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"organizer2@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "login"]
+						},
+						"description": "Pública · responde 200.\nSegundo organizer sembrado con `npm run seed:users`.\nSe usa para probar el caso de PROPIEDAD: intentar editar un evento que NO es suyo → 403."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"123456\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "login"]
+						},
+						"description": "Pública · responde 200.\nLogin del usuario sembrado con `npm run seed:users` (role: admin)."
+					},
+					"response": []
+				},
+				{
+					"name": "Current - Usuario autenticado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/current",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "current"]
+						},
+						"description": "Autenticada (estrategia `current`) · responde 200 con el UserDTO.\nDevuelve el payload con `role`, útil para verificar con qué rol quedaste logueado.\n\nSin cookie responde 401."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/sessions/current",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "sessions", "current"]
+								}
+							},
+							"code": 200,
+							"status": "OK",
+							"body": "{\n  \"status\": \"success\",\n  \"payload\": {\n    \"_id\": \"<id>\",\n    \"first_name\": \"Ana\",\n    \"last_name\": \"Gomez\",\n    \"email\": \"user@example.com\",\n    \"role\": \"user\"\n  }\n}"
+						}
+					]
+				},
+				{
+					"name": "Logout - Cerrar sesión",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/sessions/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "sessions", "logout"]
+						},
+						"description": "Pública · responde 200. Limpia la cookie `currentUser`."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Eventos (público)",
+			"item": [
+				{
+					"name": "Listar eventos - Público",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/events",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events"]
+						},
+						"description": "Pública · responde 200. Cualquiera puede ver la lista de eventos."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Eventos (protegidos por rol + propiedad)",
+			"item": [
+				{
+					"name": "Crear evento - SIN cookie (401)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events"]
+						},
+						"description": "Sin cookie → **401 UNAUTHORIZED**. La ruta requiere autenticación (no llega a evaluar el rol)."
+					},
+					"response": [
+						{
+							"name": "401 Unauthorized",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/events",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "events"]
+								}
+							},
+							"code": 401,
+							"status": "Unauthorized"
+						}
+					]
+				},
+				{
+					"name": "Crear evento - como user (403)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events"]
+						},
+						"description": "Autenticado como `user` → **403 FORBIDDEN** (rol no permitido). El `user` no puede crear eventos."
+					},
+					"response": [
+						{
+							"name": "403 Forbidden",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/events",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "events"]
+								}
+							},
+							"code": 403,
+							"status": "Forbidden",
+							"body": "{\n  \"status\": \"error\",\n  \"error\": \"FORBIDDEN\",\n  \"message\": \"No tenés permisos para realizar esta acción\"\n}"
+						}
+					]
+				},
+				{
+					"name": "Crear evento - como organizer (201, guarda eventId)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events"]
+						},
+						"description": "Autenticado como `organizer` → **201 Created**.\nEl dueño (`event.organizer`) sale de `req.user._id`, NO del body.\n\nGuarda automáticamente el `_id` de la respuesta en la variable `eventId`.\n\n⚠️ Logueate como organizer (usa el request \"Login - organizer\") antes de enviar."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    const eventId = pm.response.json().payload._id;",
+									"    pm.collectionVariables.set('eventId', eventId);",
+									"    console.log('eventId guardado:', eventId);",
+									"}",
+									""
+								]
+							}
+						}
+					],
+					"response": [
+						{
+							"name": "201 Created",
+							"originalRequest": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Concierto de Jazz\",\n  \"date\": \"2026-12-10T20:00:00.000Z\",\n  \"capacity\": 150\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/api/events",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "events"]
+								}
+							},
+							"code": 201,
+							"status": "Created",
+							"body": "{\n  \"status\": \"success\",\n  \"payload\": {\n    \"_id\": \"<eventId>\",\n    \"name\": \"Concierto de Jazz\",\n    \"date\": \"2026-12-10T20:00:00.000Z\",\n    \"capacity\": 150,\n    \"organizer\": \"<organizerUserId>\"\n  }\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Detalle de evento",
+			"item": [
+				{
+					"name": "Ver detalle evento - SIN cookie (401)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Sin cookie → **401 UNAUTHORIZED**. La ruta GET /:eventId requiere autenticación."
+					},
+					"response": []
+				},
+				{
+					"name": "Ver detalle evento - autenticado (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Autenticado (cualquier rol) → **200 OK**. Solo exige autenticación, no rol."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Edición de evento (rol + propiedad)",
+			"item": [
+				{
+					"name": "Editar evento - como user (403)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz (editado)\",\n  \"capacity\": 200\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Autenticado como `user` → **403 FORBIDDEN** (rol no permitido). `user` no puede editar nunca."
+					},
+					"response": []
+				},
+				{
+					"name": "Editar MI evento - como organizer dueño (200)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz (editado)\",\n  \"capacity\": 200\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Ejemplo de PROPIEDAD (dueño) → **200 OK**.\n\n1. Logueate como organizer (\"Login - organizer\") y creá un evento → se guarda `{{eventId}}` (dueño = organizer).\n2. Con la MISMA cookie (sigue logueado como organizer) ejecutá este PUT.\n\norganizer tiene rol `organizer` (permiso) **y es dueño** del evento → pasa propiedad y edita."
+					},
+					"response": []
+				},
+				{
+					"name": "Editar evento AJENO - como organizer2 (403 · propiedad)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz (editado por otro)\",\n  \"capacity\": 250\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Ejemplo de PROPIEDAD → **403 FORBIDDEN**.\n\n1. Logueate como organizer (\"Login - organizer\") y creá un evento → se guarda `{{eventId}}` (dueño = organizer).\n2. Logueate como **organizer2** (\"Login - organizer2\") y ejecutá este PUT.\n\norganizer2 tiene rol `organizer` (permiso general para editar), pero **no es dueño** del evento → falla por propiedad.\n⚠️ Es clave: el login anterior (organizer) creó el evento; este se ejecuta con la cookie de organizer2."
+					},
+					"response": []
+				},
+				{
+					"name": "Editar CUALQUIER evento - como admin (200)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Concierto de Jazz (editado por admin)\",\n  \"capacity\": 300\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events/{{eventId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "{{eventId}}"]
+						},
+						"description": "Autenticado como `admin` → **200 OK**. El admin puede editar cualquier evento, sea o no dueño. ⚠️ Logueate como admin antes."
+					},
+					"response": []
+				},
+				{
+					"name": "Editar evento inexistente (404)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Evento inexistente\",\n  \"capacity\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/events/000000000000000000000000",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "events", "000000000000000000000000"]
+						},
+						"description": "Autenticado con permiso pero evento inexistente → **404 EVENT_NOT_FOUND**.\nRequiere estar logueado como organizer/admin."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin (rol puro)",
+			"item": [
+				{
+					"name": "Admin users - SIN cookie (401)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Sin cookie → **401 UNAUTHORIZED**."
+					},
+					"response": []
+				},
+				{
+					"name": "Admin users - como user (403)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Autenticado como `user` → **403 FORBIDDEN**. Ruta de ejemplo de rol puro (sin lógica de propiedad)."
+					},
+					"response": []
+				},
+				{
+					"name": "Admin users - como admin (200)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/admin/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "admin", "users"]
+						},
+						"description": "Autenticado como `admin` → **200 OK**. ⚠️ Logueate como admin antes."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/api/admin/users",
+									"host": ["{{baseUrl}}"],
+									"path": ["api", "admin", "users"]
+								}
+							},
+							"code": 200,
+							"status": "OK",
+							"body": "{\n  \"status\": \"success\",\n  \"message\": \"Solo un admin puede ver la lista completa de usuarios\",\n  \"role\": \"admin\"\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Health check",
+			"item": [
+				{
+					"name": "GET /",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": ["{{baseUrl}}"],
+							"path": [""]
+						},
+						"description": "Verificación de que el servidor está corriendo (MongoDB + API)."
+					},
+					"response": [
+						{
+							"name": "200 OK",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/",
+									"host": ["{{baseUrl}}"],
+									"path": [""]
+								}
+							},
+							"code": 200,
+							"status": "OK",
+							"body": "{\n  \"status\": \"success\",\n  \"message\": \"API funcionando\"\n}"
+						}
+					]
+				}
+			]
+		}
+	]
+}
